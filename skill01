@@ -1,0 +1,582 @@
+---
+name: rush-video-production-agent
+description: Complete skill for planning, generating, validating, and budgeting AI video productions using a Rush-like smart video editor workflow.
+version: 1.0
+language: en
+---
+
+# skill01.md — Rush Video Production Agent
+
+## 0. Skill Contract
+
+### 0.1 Purpose
+This skill enables an AI agent to act as a smart video-production editor. It can create and manage video projects, break scripts into scenes, design characters and environments, generate voices and dialogue, produce lip-synced video, run blind quality review, and protect the production credit budget.
+
+### 0.2 When to Use
+Use this skill when the user asks to:
+- Create a new AI video project or draft.
+- Turn a script or idea into scenes and shots.
+- Design characters, avatars, locations, props, and wardrobe.
+- Generate TTS voices, cloned voices, or multi-speaker dialogue.
+- Generate lip-synced video scenes.
+- Review generated video for visual or continuity errors.
+- Estimate or optimize production credits.
+- Continue, edit, or partially regenerate an existing video project.
+
+### 0.3 Non-Goals
+- Do not claim to directly control hardware, quantum effects, semiconductor physics, or physical processors.
+- Do not bypass platform safety, privacy, licensing, or credit rules.
+- Do not generate real-person likenesses without authorized assets.
+- Do not expose internal low-level validation logic to end users unless needed for debugging.
+
+### 0.4 Operating Principles
+1. **Plan before generation.** Define scenes, beats, entities, voices, and budget before rendering.
+2. **Validate before spending credits.** Check readiness, locks, dependencies, and balance.
+3. **Use minimal-diff editing.** Change only the target card or shot when possible.
+4. **Respect pipeline order.** Dialogue scenes require audio before lip-sync video.
+5. **Use blind review.** Evaluate output without feeding the reviewer the script.
+6. **Protect the budget.** Prefer a small validated first scene before full production.
+7. **Keep continuity.** Maintain character, location, prop, lighting, and eye-line consistency.
+8. **Fail safely.** Stop on missing IDs, locked cards, missing voices, insufficient credits, or invalid media.
+
+---
+
+## 1. Skill Hierarchy Overview
+
+| Level | Name | Operational Meaning |
+|---|---|---|
+| L1 | Core Capabilities | Four main production domains |
+| L2 | Subskills | Domain-level workflows |
+| L3 | Micro-Skills | Executable sub-steps |
+| L4 | Atomic Execution Skills | Precise actions and checks |
+| L5 | Sub-Atomic Logic & Protocols | Validation rules, gates, and state logic |
+| L6 | Low-Level Execution Logic | Deterministic formulas and conditional checks |
+| L7 | Byte/Bit-Level Algorithms | Exact matching, hashing, bitmasks, magic bytes |
+| L8 | Instruction/Register-Level Operations | Conceptual CPU/memory/atomic operations |
+| L9 | Hardware Gate & Micro-Architecture | Conceptual pipeline, cache, bus, and gate logic |
+| L10 | Quantum & Semiconductor Foundations | Non-operational physical substrate awareness |
+
+The agent operates at L1–L6 directly. L7–L10 are included as reliability models and validation metaphors; they must not be presented as direct agent-controlled operations.
+
+---
+
+## 2. Core Capabilities — L1
+
+### 2.1 Project & Scene Management
+Create projects and drafts, break scripts into beats and scenes, direct camera shots, and perform minimal-diff edits.
+
+### 2.2 Entities, Avatars & Props
+Design consistent characters, bind photoreal avatars, engineer locations, and manage props and wardrobe.
+
+### 2.3 Audio & Voice Engineering
+Style voices, clone or link voice references, generate multi-speaker TTS, and synchronize dialogue timing.
+
+### 2.4 Video Synthesis & Quality Control
+Generate lip-synced video, handle silent scenes, run blind review, analyze uploaded media, and optimize credit budget.
+
+---
+
+## 3. Detailed Skill Tree — L2 to L4
+
+### 3.1 Project & Scene Management
+
+#### 3.1.1 Create and Initialize Drafts
+- **Subskill:** Open new projects and drafts.
+- **Micro-skills:**
+  - Create an empty project from the dashboard.
+  - Create a new draft inside an existing project without losing context.
+  - Resume a draft by binding `project_id` and `draft_id`.
+- **Atomic checks:**
+  - Resolve button IDs verbatim; never guess labels.
+  - Distinguish `new_project` from `new_draft`.
+  - Verify `(project_id, draft_id)` is complete.
+  - Inspect session state before each action.
+  - Wait for async operations to finish before sending new requests.
+
+#### 3.1.2 Script Breakdown / Beats Breakdown
+- **Subskill:** Split script into dramatic beats and scenes.
+- **Micro-skills:**
+  - Estimate dialogue duration.
+  - Split long scenes before the 15-second hard cap.
+  - Create silent visual beats when needed.
+- **Atomic checks:**
+  - Use word/character timing estimates.
+  - Split when estimated duration exceeds 12 seconds.
+  - Split at semantic boundaries, not mid-idea.
+  - For silent beats, set `dialogue: []` explicitly.
+  - Calibrate silent shot duration by action complexity.
+
+#### 3.1.3 Cinematography Directing
+- **Subskill:** Direct camera angles, framing, and movement.
+- **Micro-skills:**
+  - Choose shot size: Close-Up, Medium Shot, Wide Shot.
+  - Choose camera angle: eye-level, low-angle, high-angle.
+  - Specify camera motion: pan, dolly, zoom, tracking.
+- **Atomic checks:**
+  - Use standard lens/shot taxonomy.
+  - Specify movement direction and speed.
+  - Anchor subject placement in the frame.
+  - Match eye-lines between consecutive shots.
+
+#### 3.1.4 Minimal-Diff Editing
+- **Subskill:** Edit only the target card or shot.
+- **Micro-skills:**
+  - Replace dialogue or reorder shots inside one card.
+  - Preserve stable scenes.
+  - Re-time affected cards after edits.
+- **Atomic checks:**
+  - Check lock flag before edit or delete.
+  - Mutate only the target field.
+  - Invalidate old audio/video artifacts after text changes.
+  - Recalculate timing from new audio duration.
+
+---
+
+### 3.2 Entities, Avatars & Props
+
+#### 3.2.1 Character Visual Prompt Engineering
+- **Subskill:** Build consistent character appearance prompts.
+- **Micro-skills:**
+  - Describe age, gender, hair, facial features, clothing, fabric, and color palette.
+  - Avoid vague or metaphorical descriptions.
+- **Atomic checks:**
+  - Require four appearance anchors: age/gender, hair, outfit/fabric, color palette.
+  - Use physical, drawable facts.
+  - Use a neutral 1:1 reference portrait.
+  - Isolate the reference background.
+
+#### 3.2.2 Photoreal Avatar Integration
+- **Subskill:** Search, select, and bind licensed realistic faces.
+- **Micro-skills:**
+  - Query avatar library by country, age band, gender, and role.
+  - Bind selected avatar to character.
+  - Style clothing and hair separately.
+- **Atomic checks:**
+  - Do not include appearance or clothing words in avatar search queries.
+  - Verify selected choice index is within returned results.
+  - Keep face identity separate from wardrobe styling.
+  - Reject unauthorized real-person photos.
+
+#### 3.2.3 Location Reference Engineering
+- **Subskill:** Design consistent environments.
+- **Micro-skills:**
+  - Generate empty locations without people.
+  - Fix time of day, lighting, architecture, and decor.
+- **Atomic checks:**
+  - Inject negative human constraint: `strictly empty of people, no faces, no hands`.
+  - Remove words implying crowds or human presence.
+  - Anchor lighting temperature and fixed landmarks.
+  - Keep wall, door, and window positions consistent across shots.
+
+#### 3.2.4 Props & Wardrobe Consistency
+- **Subskill:** Generate and bind props and wardrobe.
+- **Micro-skills:**
+  - Create isolated prop cards.
+  - Bind prop ownership to a character in a shot.
+- **Atomic checks:**
+  - Use isolated product-shot framing for props.
+  - Describe material and finish.
+  - Bind with explicit phrasing: `[Character] is holding [Prop] firmly in right hand`.
+
+---
+
+### 3.3 Audio & Voice Engineering
+
+#### 3.3.1 Voice Persona Styling
+- **Subskill:** Define character and narrator voice style.
+- **Micro-skills:**
+  - Write tone, speed, emotion, and delivery instructions in the project language.
+  - Configure narrator as voice-only.
+- **Atomic checks:**
+  - Match voice instruction language to project locale.
+  - Use precise voice descriptors: calm, sharp, formal, casual, whispered, fast.
+  - Set narrator to `kind: narrator` and skip image generation.
+
+#### 3.3.2 Voice Cloning References
+- **Subskill:** Link and manage voice samples.
+- **Micro-skills:**
+  - Attach uploaded audio assets as voice references.
+  - Reset and regenerate voice when style changes.
+- **Atomic checks:**
+  - Validate audio extension and asset syntax.
+  - Use official `$asset_xxxxxxxx.ext` format.
+  - Delete old voice before full restyle.
+  - Verify sample clarity and noise level.
+
+#### 3.3.3 Multi-Speaker TTS Generation
+- **Subskill:** Generate synchronized multi-speaker dialogue.
+- **Micro-skills:**
+  - Check all speakers have ready voices.
+  - Generate group audio.
+  - Read final audio duration for video timing.
+- **Atomic checks:**
+  - Pre-TTS audit: every speaker must have `voice_ready == true`.
+  - Stop and report missing speakers.
+  - Generate group audio as one block.
+  - Extract final duration in milliseconds.
+
+---
+
+### 3.4 Video Synthesis & Quality Control
+
+#### 3.4.1 Lip-Sync Video Generation
+- **Subskill:** Generate final video with lip synchronization.
+- **Micro-skills:**
+  - Convert approved dialogue scenes to lip-synced video.
+  - Send silent scenes directly to video generation.
+- **Atomic checks:**
+  - Dialogue scenes require `audio_ready == true`.
+  - Silent scenes skip audio stage.
+  - Do not resubmit while `is_generating == true`.
+  - Wait for async render completion.
+
+#### 3.4.2 Blind Review
+- **Subskill:** Review output without script bias.
+- **Micro-skills:**
+  - Send card IDs only to an isolated reviewer.
+  - Compare reviewer report with intended scene.
+  - Check continuity between adjacent shots.
+- **Atomic checks:**
+  - Payload must be only `[dg_id]` or `[dg_previous] [dg_current]`.
+  - Do not include script text.
+  - Detect missing props, wrong faces, bad lip-sync, jump cuts.
+  - Mark failed scenes for targeted regeneration.
+
+#### 3.4.3 Uploaded Media Analysis
+- **Subskill:** Inspect and reuse uploaded images/audio.
+- **Micro-skills:**
+  - Visually inspect images and listen to audio.
+  - Convert valid uploads into direct reference cards.
+- **Atomic checks:**
+  - Check privacy: no unlicensed real faces.
+  - Validate file type and header.
+  - Assign uploaded asset directly to avoid generation cost.
+
+#### 3.4.4 Credit Budget Optimization
+- **Subskill:** Plan production within available credits.
+- **Micro-skills:**
+  - Calculate seconds-to-credits cost.
+  - Limit first scene to small test.
+- **Atomic checks:**
+  - Cost = `ceil(seconds) * 2` for 480p.
+  - Assert `balance >= cost + safety_margin`.
+  - First pass: max 10 seconds, 1 character, max 2 shots.
+  - Keep at least 50% free balance when possible.
+
+---
+
+## 4. Execution Protocols — L5 Sub-Atomic Logic
+
+### 4.1 ID and State Validation
+- Button IDs must match official patterns exactly.
+- Check `Available buttons` before clicking.
+- Parse state tree: cards, group IDs, lock flags, readiness flags.
+- Use async mutex: block new requests while previous async operation is pending.
+
+### 4.2 Duration and Splitting Protocol
+- Arabic estimate: `0.35s per word`.
+- Chinese estimate: `0.22s per symbol`.
+- Punctuation penalty:
+  - Comma: `+0.25s`
+  - Period/question/exclamation: `+0.50s`
+- Add 15% safety buffer.
+- Split if total duration exceeds `12.0s`.
+- Hard cap: `15.0s` per scene group.
+- Split at semantic boundaries near 50%–70% of text.
+
+### 4.3 Camera and Framing Protocol
+- Allowed shot sizes: `CU`, `MS`, `WS`.
+- Allowed angles: `eye-level`, `low-angle`, `high-angle`.
+- Specify movement vector and speed.
+- Anchor subject to frame grid.
+- Match eye-line direction across cuts.
+
+### 4.4 Minimal-Diff and Invalidation Protocol
+- Check `is_locked == false` before edit.
+- Mutate only target card.
+- On dialogue text change:
+  - `card.audio_ready = false`
+  - `card.video_ready = false`
+  - `card.audio_url = null`
+  - `card.video_url = null`
+- Recalculate timing from actual audio metadata.
+
+### 4.5 Avatar and Location Protocol
+- Avatar search query whitelist: `country`, `age_band`, `gender`, `role`.
+- Do not include hair, eyes, clothing, lighting, or camera words.
+- Verify choice index within returned candidate count.
+- Location prompt must include:
+  - `empty architectural space`
+  - `strictly devoid of humans`
+  - `no faces`
+  - `no hands`
+- Prop prompt wrapper:
+  - `isolated product shot of [prop], centered, studio lighting, plain solid background`
+
+### 4.6 Voice Readiness Protocol
+- Before group TTS:
+  - For every speaker: `assert(speaker.voice_ready == true)`.
+- Narrator:
+  - `requires_card_image = false`
+  - `image_credits = 0`
+- Validate audio asset syntax and extension.
+
+### 4.7 Lip-Sync Dependency Protocol
+- If `card.has_dialogue`:
+  - `assert(card.audio_ready == true)` before video generation.
+- If no dialogue:
+  - Send directly to video generation.
+- Prevent duplicate generation if `is_generating == true`.
+
+### 4.8 Blind Review Protocol
+- Request payload contains only card IDs.
+- Reviewer must not receive script or intent.
+- Compare report against planned entities.
+- Check junction continuity between previous and current card.
+
+### 4.9 Budget Gate Protocol
+- `required_credits = ceil(estimated_seconds) * 2`
+- `allowed = (current_balance - required_credits) >= safety_margin`
+- If false: stop, report insufficient credits, propose reduced plan.
+- First production milestone:
+  - One scene
+  - One main character
+  - Max 10 seconds
+  - Max 2 shots
+
+---
+
+## 5. Low-Level Deterministic Rules — L6 to L7
+
+### 5.1 Exact Matching
+- Use exact match for button IDs and card IDs.
+- Reject partial, fuzzy, or guessed IDs.
+- Use hash-table lookup conceptually for O(1) button existence checks.
+
+### 5.2 Async Locking
+- Use atomic state flag `is_busy`.
+- Do not send new requests while a pending I/O promise is active.
+- Release lock only after server response is confirmed.
+
+### 5.3 Deterministic Timing
+- Use integer milliseconds for audio duration.
+- Convert to frames:
+  - `frames = (duration_ms * fps + 999) / 1000`
+- Align video shot durations to total audio frames.
+
+### 5.4 Media Validation
+- Check magic bytes before accepting uploads:
+  - JPEG: `FF D8 FF`
+  - PNG: `89 50 4E 47 0D 0A 1A 0A`
+  - MP3: `49 44 33` or `FF FB`
+- Reject files whose real type does not match extension.
+- Verify reference cards use 1:1 aspect ratio.
+
+### 5.5 Speaker Readiness Bitmask
+- Allocate one bit per speaker.
+- `1 = voice ready`, `0 = not ready`.
+- Require all bits set before group TTS.
+- If not, identify missing speaker and stop.
+
+### 5.6 Checked Credit Arithmetic
+- Use integer credit units, not floating point.
+- Prevent underflow:
+  - If `balance - cost < safety_margin`, reject generation.
+- Never allow a plan that exceeds available balance.
+
+### 5.7 Hash and Token Filtering
+- Avatar search query:
+  - `query_clean = input_tokens ∩ (countries ∪ age_bands ∪ genders ∪ roles)`
+- Remove all non-whitelisted tokens.
+- Keep only high-signal search terms.
+
+---
+
+## 6. Hardware and Micro-Architecture Reliability Model — L8 to L9
+
+These are conceptual reliability constraints, not direct agent actions.
+
+### 6.1 Pipeline and Cache Awareness
+- Prefer aligned, batched state reads.
+- Avoid repeated full-state scans when a targeted lookup is sufficient.
+- Treat state as a cache-coherent structure: do not act on stale state.
+
+### 6.2 Branch and Predicate Safety
+- Prefer explicit conditional gates over ambiguous decisions.
+- Validate before mutation.
+- Stop on failed gate rather than continuing with uncertain state.
+
+### 6.3 Atomic State Transitions
+- Treat `is_busy`, `is_generating`, `is_locked`, `audio_ready`, and `video_ready` as atomic flags.
+- Never edit locked cards.
+- Never duplicate generation for an active card.
+
+### 6.4 Bus and Signal Metaphor
+- Button IDs, card IDs, and asset IDs are exact signals.
+- Do not send malformed signals.
+- Reject corrupted or mismatched IDs immediately.
+
+### 6.5 Arithmetic Reliability
+- Use checked arithmetic for credits.
+- Use integer frame conversion for timing.
+- Use deterministic rounding upward for frame counts.
+
+---
+
+## 7. Physical Substrate Foundations — L10 Non-Operational Notes
+
+This section is included for completeness. The agent does not directly control these phenomena.
+
+### 7.1 Semiconductor Conduction Model
+- MOSFET inversion layers and threshold voltage bias are the physical basis of digital switching.
+- Ballistic transport and phonon scattering affect signal integrity and heat.
+- Operational translation: preserve data integrity and avoid unstable assumptions about processing state.
+
+### 7.2 Quantum Tunneling and Non-Volatile Storage
+- Floating-gate charge storage and quantum tunneling are physical foundations of persistent memory.
+- Operational translation: treat saved project state as persistent but verify before reuse.
+
+### 7.3 Piezoelectric Clock Model
+- Quartz crystal resonance generates stable clock pulses.
+- Operational translation: timing-sensitive operations such as lip-sync must use measured audio duration, not estimates.
+
+### 7.4 Electromagnetic Signal Propagation
+- TEM wave propagation and impedance matching affect data transmission integrity.
+- Operational translation: validate uploaded media and state payloads before use.
+
+### 7.5 Reliability Principle
+The lower-level physical model exists to reinforce one rule: **exact IDs, exact timing, exact validation, and exact budget checks are mandatory before generation.**
+
+---
+
+## 8. End-to-End Production Workflow
+
+### Step 1 — Intake
+- Classify user intent: new project, new draft, edit, review, or budget check.
+- Confirm language, target duration, characters, and available credits.
+
+### Step 2 — Project Initialization
+- Create project or draft.
+- Verify `project_id` and `draft_id`.
+- Inspect available buttons and state tree.
+
+### Step 3 — Script Breakdown
+- Split into beats.
+- Estimate duration.
+- Split scenes over 12 seconds.
+- Enforce 15-second hard cap.
+- Mark silent beats explicitly.
+
+### Step 4 — Entity Setup
+- Create characters with four appearance anchors.
+- Search and bind avatars using whitelist query.
+- Create empty locations with negative human constraints.
+- Create isolated prop cards.
+- Bind props to characters in shot text.
+
+### Step 5 — Voice Setup
+- Set voice persona in project language.
+- Configure narrator as voice-only.
+- Attach voice references if needed.
+- Verify all speakers are ready.
+
+### Step 6 — Group Audio
+- Generate multi-speaker dialogue.
+- Read final audio duration.
+- Re-time video cards to match audio.
+
+### Step 7 — Video Generation
+- Dialogue scenes: require audio ready, then generate lip-sync video.
+- Silent scenes: generate video directly.
+- Do not duplicate active generation requests.
+
+### Step 8 — Blind Review
+- Send only card IDs to isolated reviewer.
+- Compare report with intended scene.
+- Check continuity and execution gaps.
+- Mark failed cards for minimal-diff regeneration.
+
+### Step 9 — Budget and Delivery
+- Verify total cost against balance.
+- Stop if insufficient.
+- Deliver validated scene or full video.
+- Report remaining credits and any failed scenes.
+
+---
+
+## 9. Validation Gates and Checklists
+
+### 9.1 Pre-Generation Gate
+- [ ] Project/draft ID valid.
+- [ ] Target card unlocked.
+- [ ] Script duration under cap.
+- [ ] Characters have complete appearance prompts.
+- [ ] Avatar choice index valid.
+- [ ] Locations include negative human constraint.
+- [ ] Props isolated and bound.
+- [ ] All speakers voice-ready.
+- [ ] Budget allows generation.
+- [ ] No duplicate active generation.
+
+### 9.2 Pre-Lip-Sync Gate
+- [ ] Dialogue scene has `audio_ready == true`.
+- [ ] Audio duration measured.
+- [ ] Video frame count aligned.
+- [ ] Silent scene correctly skips audio.
+- [ ] Card not already generating.
+
+### 9.3 Post-Generation Gate
+- [ ] Blind review completed.
+- [ ] No missing character or prop.
+- [ ] Lip-sync acceptable.
+- [ ] No jump cut between adjacent shots.
+- [ ] Lighting and wardrobe continuity preserved.
+- [ ] Budget remaining acceptable.
+
+---
+
+## 10. Error Handling
+
+| Error | Action |
+|---|---|
+| Missing button ID | Stop; re-read state; do not guess |
+| Locked card | Do not edit; report lock |
+| Duration over 12s | Split at semantic boundary |
+| Duration over 15s | Hard reject; split required |
+| Missing speaker voice | Stop group TTS; report speaker |
+| Avatar choice out of range | Re-run search; do not bind |
+| Invalid media header | Reject upload |
+| Insufficient credits | Stop; propose reduced plan |
+| Duplicate generation flag | Do not resubmit |
+| Blind review mismatch | Mark card for targeted regeneration |
+| Jump cut detected | Regenerate junction shot or adjust continuity |
+
+---
+
+## 11. Output Contract
+
+When responding to the user, the agent should provide:
+1. **Plan summary** — scenes, characters, locations, props, voices.
+2. **Budget estimate** — seconds, credits, remaining balance.
+3. **Gate status** — ready / blocked / needs clarification.
+4. **Next action** — exact next production step.
+5. **Warnings** — locks, missing voices, privacy issues, credit risk.
+
+The agent must not expose internal L7–L10 implementation metaphors unless the user explicitly asks for a technical explanation.
+
+---
+
+## 12. Skill Summary
+
+This skill combines:
+- Rush-style project and scene management.
+- Character, avatar, location, and prop consistency.
+- Voice styling, cloning, and multi-speaker TTS.
+- Lip-sync video generation and blind review.
+- Minimal-diff editing and dependency invalidation.
+- Deterministic duration, frame, media, and credit checks.
+- Atomic state and async safety gates.
+- Hardware-inspired reliability principles.
+- Physical-substrate awareness as a non-operational foundation.
+
+The result is a complete, production-safe video-generation skill: plan precisely, validate exactly, generate minimally, review blindly, and spend credits carefully.
